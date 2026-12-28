@@ -1,31 +1,56 @@
-# PatchPilot: SDD Package
+# TestForge
 
-## Purpose
+TestForge is a human-supervised, test-driven development system. This repository
+contains the initial UI and local orchestrator foundation; agent behavior and
+workflow execution are not implemented yet.
 
-PatchPilot is a human-supervised, test-driven development (TDD) system that takes a software requirement, plans small implementation batches, generates tests before production code, generates code against those tests, and reviews the resulting changes. Its three agent services are Test Agent, Code Agent, and Review Agent. An Orchestrator coordinates them and owns workflow state.
+## Requirements
 
-## Core execution rule
+- Node.js 20 or newer
+- npm (included with Node.js)
 
-Within a batch, TDD ordering is strict: tests are generated and run before implementation; then implementation is generated and tests are rerun; then review occurs. Parallelism is across independent batches: while Code Agent implements batch N, Test Agent may prepare tests for batch N+1, and Review Agent may review a completed batch. Each active batch uses an isolated worktree or a non-overlapping file set.
+## Setup
 
-## Package map
+This repository uses pnpm workspaces. With Node.js installed, enable pnpm
+through Corepack and install dependencies from the repository root:
 
-- `01-architecture.md` — system context, components, flows, trust boundaries, deployment shape.
-- `02-requirements-and-scope.md` — product requirements, non-goals, user journeys, constraints.
-- `03-contracts-and-state.md` — schemas, service contracts, batch lifecycle, failure handling.
-- `04-repository-structure.md` — recommended monorepo layout and module ownership.
-- `05-build-plan.md` — staged implementation plan and milestones.
-- `06-demo-and-acceptance.md` — demo script, acceptance criteria, attack simulations, AI-use log template.
+```bash
+corepack enable
+pnpm install
+```
 
-## MVP decisions
+## Run locally
 
-- Use TypeScript, React + Vite for the UI, and a local Node.js orchestrator for the first usable version.
-- Keep agents as separate modules with strict input/output contracts; do not require three separately deployed microservices for the demo.
-- Run only a fixed, allowlisted test command against a disposable sample repository.
-- Use a mock/deterministic agent adapter by default so the MVP works without paid model access. A model adapter can be added later.
-- Persist demo runs locally (SQLite or JSONL). Do not put secrets in the repository or browser bundle.
-- Require human approval before integrating a reviewed batch.
+Start the Vite UI and local orchestrator together:
 
-## Suggested first task
+```bash
+pnpm dev
+```
 
-Build a small TypeScript task utility from a requirement, such as creating tasks, listing tasks, and rejecting blank titles. This gives clear tests, small batches, and visible red/green TDD results.
+Open <http://127.0.0.1:5173> for the dashboard. The orchestrator listens on
+<http://127.0.0.1:3001>; its health check is available at
+<http://127.0.0.1:3001/api/health>.
+
+Useful individual and verification commands:
+
+```bash
+pnpm dev:web
+pnpm dev:orchestrator
+pnpm build
+pnpm test
+```
+
+## Repository layout
+
+- `apps/web/` — React + Vite dashboard
+- `apps/orchestrator/` — local Node.js HTTP service
+- `packages/contracts/` — reserved for shared request and response contracts
+- `packages/agents/` — reserved for agent modules; no agent behavior yet
+- `packages/runner/` — reserved for fixed, allowlisted test execution
+- `packages/workspace/` — reserved for snapshots, patch validation, and worktrees
+- `packages/trust/` — reserved for agent identity and reputation
+- `examples/task-manager-ts/` — reserved for the disposable demo project
+- `agent-tdd-sdd/` — project requirements and design specifications
+
+The orchestrator binds to localhost and currently exposes only a health check.
+It does not execute commands or agent-provided code.
