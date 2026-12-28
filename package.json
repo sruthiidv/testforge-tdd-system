@@ -1,0 +1,40 @@
+{
+  "name": "testforge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n orchestrator,web \"tsx watch apps/orchestrator/src/main.ts\" \"vite apps/web --config apps/web/vite.config.ts --host 127.0.0.1\"",
+    "dev:web": "vite apps/web --config apps/web/vite.config.ts --host 127.0.0.1",
+    "dev:orchestrator": "tsx watch apps/orchestrator/src/main.ts",
+    "build": "pnpm run typecheck && pnpm run build:orchestrator && pnpm run build:web",
+    "build:orchestrator": "tsc -p apps/orchestrator/tsconfig.json",
+    "build:web": "vite build apps/web --config apps/web/vite.config.ts",
+    "typecheck": "tsc --noEmit -p apps/web/tsconfig.json && tsc --noEmit -p apps/orchestrator/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "react": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
+    "@testing-library/react": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "concurrently": "latest",
+    "jsdom": "^29.1.1",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}

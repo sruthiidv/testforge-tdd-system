@@ -1,2 +1,6 @@
 .env
 generated_project/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo

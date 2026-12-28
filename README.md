@@ -1,157 +1,61 @@
-# Probabilistic TDD Multi-Agent System 🚀
+# TestForge
 
-An asynchronous, batch-pipelined multi-agent system designed for **Test-Driven Development (TDD)** using **free / zero-cost resources** with **probabilistic code and test synthesis**.
+TestForge is a human-supervised, test-driven development system. This repository
+contains the initial UI and local orchestrator foundation; agent behavior and
+workflow execution are not implemented yet.
 
----
+## Requirements
 
-## Architecture & Agent Roles
+- Node.js 20 or newer
+- npm (included with Node.js)
 
-The system uses 3 specialized development agents coordinated by an intelligent orchestrator:
+## Setup
 
-```
-                          [ User Requirement ]
-                                    │
-                                    ▼
-                        [ Orchestrator Agent ]
-                 (Decomposes into Batches & Plan DAG)
-                                    │
-     ┌──────────────────────────────┴──────────────────────────────┐
-     │                                                             │
-     ▼                                                             ▼
-[ Batch 1 ]                                                   [ Batch 2 ]
-     │                                                             │
-     ▼                                                             ▼
-[ Test Generation Agent ]                                     [ Test Generation Agent ]
-(TDD Tests with Edge Cases)                                   (TDD Tests with Edge Cases)
-     │                                                             │
-     ▼                                                             ▼
-[ Code Generation Agent ]                                     [ Code Generation Agent ]
-(Multi-Candidate Synthesis)                                   (Multi-Candidate Synthesis)
-     │                                                             │
-     ▼                                                             ▼
-[ Review & Validation Agent ]                                 [ Review & Validation Agent ]
-(Sandbox Pytest + Bayesian Score)                             (Sandbox Pytest + Bayesian Score)
-     │                                                             │
-     └──────────────────────────────┬──────────────────────────────┘
-                                    │
-                                    ▼
-                          [ Repository Builder ]
-                       (Production Code & Tests)
-```
+This repository uses pnpm workspaces. With Node.js installed, enable pnpm
+through Corepack and install dependencies from the repository root:
 
-1. **Orchestrator Agent**: Deconstructs requirements into a modular directory layout, topological dependency graph, and batches.
-2. **Test Generation Agent ($A_{\text{test}}$)**: Generates comprehensive `pytest` test suites (happy path, boundary conditions, edge cases) before any code is written.
-3. **Code Generation Agent ($A_{\text{code}}$)**: Synthesizes minimal, robust source code to make all test cases pass using stochastic multi-candidate sampling.
-4. **Review Agent ($A_{\text{review}}$)**: Executes tests in an isolated sandbox subprocess, calculates AST quality, computes Bayesian confidence pass rates, and initiates feedback loops if revisions are needed.
-5. **Streaming Batch Queues**: Concurrently pipelines batches through bounded `asyncio.Queue` channels so Test, Code, and Review agents work in parallel.
-
----
-
-## 🎓 Student Guide: 100% Free Resources & Local Setup
-
-This system is built from the ground up for students and researchers with **$0 budget**:
-
-### 1. Offline Mode (Zero Setup, $0.00, No Internet)
-Runs completely offline using the built-in rule-and-distribution AST synthesizer:
 ```bash
-python -m tdd_system.cli "Build an asynchronous task queue system with priority scheduling" --provider offline
+corepack enable
+pnpm install
 ```
 
-### 2. Local LLM via Ollama ($0.00, Privacy-Preserving)
-Run open-source models (Llama 3, Qwen 2.5, DeepSeek R1) locally on your machine:
+## Run locally
+
+Start the Vite UI and local orchestrator together:
+
 ```bash
-# 1. Install and start Ollama (https://ollama.com)
-ollama run llama3
-
-# 2. Run TDD system
-python -m tdd_system.cli "Build an LRU cache with TTL support" --provider ollama
+pnpm dev
 ```
 
-### 3. Free Cloud API Providers
-- **Groq Free Tier** (Extremely fast Llama 3.3 70B):
-  ```bash
-  export GROQ_API_KEY="your-free-groq-key"
-  python -m tdd_system.cli "Build a REST API model" --provider groq
-  ```
-- **Google Gemini Free Tier** (Gemini 1.5 Flash):
-  ```bash
-  export GEMINI_API_KEY="your-free-gemini-key"
-  python -m tdd_system.cli "Build a matrix math library" --provider gemini
-  ```
-- **OpenRouter Free Tier**:
-  ```bash
-  export OPENROUTER_API_KEY="your-free-openrouter-key"
-  python -m tdd_system.cli "Build an auth system" --provider openrouter
-  ```
+Open <http://127.0.0.1:5173> for the dashboard. The orchestrator listens on
+<http://127.0.0.1:3001>; its health check is available at
+<http://127.0.0.1:3001/api/health>.
 
----
+Useful individual and verification commands:
 
-## 🎲 Probabilistic Engine Features
-
-- **Temperature Scheduling & Jitter**: Stochastic sampling exploration around temperature $T \in [0.4, 0.8]$ for test edge-case discovery.
-- **Nucleus (Top-p) Sampling**: Controlled candidate generation diversity.
-- **Multi-Candidate Selection**: Synthesizes $K$ code candidates in parallel and selects the best candidate based on AST heuristic scoring.
-- **Bayesian Expected Pass-Rate**: Beta-Binomial conjugate posterior estimation:
-  $$\mathbb{E}[\theta] = \frac{\alpha_0 + k}{\alpha_0 + \beta_0 + n}$$
-- **Multi-Factor Composite Quality Scoring**:
-  $$S = w_1 \cdot \text{PassRate} + w_2 \cdot \text{StaticQuality} + w_3 \cdot \text{CoverageScore} + w_4 \cdot \text{Confidence}$$
-
----
-
-## 🚀 Quickstart & Usage
-
-### 1. Run via CLI
 ```bash
-python -m tdd_system.cli "Build an asynchronous task queue system with priority scheduling and retry policies" \
-  --provider offline \
-  --output-dir ./generated_project
+pnpm dev:web
+pnpm dev:orchestrator
+pnpm build
+pnpm test
 ```
 
-### 2. Run Example Demos
-```bash
-python examples/demo_task_queue.py
-python examples/demo_rate_limiter.py
-```
+## Repository layout
 
-### 3. Run Test Suites
-```bash
-pytest tests -v
-```
+- `apps/web/` — React + Vite dashboard
+- `apps/orchestrator/` — local Node.js HTTP service
+- `packages/contracts/` — reserved for shared request and response contracts
+- `packages/agents/` — reserved for agent modules; no agent behavior yet
+- `packages/runner/` — reserved for fixed, allowlisted test execution
+- `packages/workspace/` — reserved for snapshots, patch validation, and worktrees
+- `packages/trust/` — reserved for agent identity and reputation
+- `examples/task-manager-ts/` — reserved for the disposable demo project
+- `agent-tdd-sdd/` — project requirements and design specifications
 
----
+The orchestrator binds to localhost and currently exposes only a health check.
+It does not execute commands or agent-provided code.
 
-## 📁 Repository Structure
+## Python TDD system
 
-```
-example/
-├── SPECIFICATION.md          # Formal Spec-Driven Development (SDD) contract
-├── README.md                 # System documentation & student guide
-├── tdd_system/
-│   ├── config.py             # Global configurations & provider keys
-│   ├── cli.py                # Rich colored terminal interface
-│   ├── models/
-│   │   └── schemas.py        # Pydantic/dataclass schemas for pipeline artifacts
-│   ├── llm/
-│   │   ├── provider.py       # Unified LLM provider (Ollama, Groq, Gemini, Offline)
-│   │   └── probabilistic.py  # Probabilistic math, Bayesian scoring, sampling
-│   ├── agents/
-│   │   ├── base.py           # Abstract agent base class
-│   │   ├── orchestrator.py   # Architecture decomposition & batch planning
-│   │   ├── test_agent.py     # TDD test suite generation
-│   │   ├── code_agent.py     # Code synthesis & multi-candidate selection
-│   │   └── review_agent.py   # Isolated sandbox execution & review scoring
-│   ├── pipeline/
-│   │   ├── queue_manager.py  # Bounded async queues for batch streaming
-│   │   └── runner.py         # Concurrent pipeline coordinator
-│   ├── executor/
-│   │   └── test_runner.py    # Sandbox pytest subprocess execution
-│   └── storage/
-│       └── repo_builder.py   # Repository file & configuration generator
-├── tests/                    # 18 Unit and integration test suites
-└── examples/                 # Demo workflows
-```
+The repository also includes a Python implementation of a probabilistic TDD multi-agent system. See [its documentation](docs/python-tdd-system.md) for architecture, setup, and usage.
 
----
-
-## 📄 License
-MIT License. Built for students, developers, and autonomous software engineering.
