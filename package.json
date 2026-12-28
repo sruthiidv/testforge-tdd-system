@@ -14,7 +14,7 @@
     "build": "pnpm run typecheck && pnpm run build:orchestrator && pnpm run build:web",
     "build:orchestrator": "tsc -p apps/orchestrator/tsconfig.json",
     "build:web": "vite build apps/web --config apps/web/vite.config.ts",
-    "typecheck": "tsc --noEmit -p apps/web/tsconfig.json && tsc --noEmit -p apps/orchestrator/tsconfig.json",
+    "typecheck": "tsc --noEmit -p apps/web/tsconfig.json && tsc --noEmit -p apps/orchestrator/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
