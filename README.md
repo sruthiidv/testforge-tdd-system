@@ -58,4 +58,3 @@ It does not execute commands or agent-provided code.
 ## Python TDD system
 
 The repository also includes a Python implementation of a probabilistic TDD multi-agent system. See [its documentation](docs/python-tdd-system.md) for architecture, setup, and usage.
-
