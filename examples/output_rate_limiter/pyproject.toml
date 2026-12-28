@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tdd-generated-project"
+version = "0.1.0"
+description = "Probabilistic Token Bucket and Sliding Window Rate Limiter"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
